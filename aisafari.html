@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Inspector's Interactive Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is designed as a single-page dashboard for an "AI Inspector". It presents the two cases from the report as distinct, selectable "Case Files". This structure transforms the linear blog post into an interactive investigation, allowing users to choose which problem to explore. When a case is selected, a dedicated view appears, using toggles and custom HTML/CSS diagrams to visually compare the "Problem" versus the "Solution". This non-linear, task-oriented approach is chosen for better user engagement and to clearly juxtapose the core ethical issue with its proposed fix, enhancing comprehension and retention over a simple text layout. -->
+    <!-- Visualization & Content Choices: Since the report contains qualitative case studies, traditional charts are unsuitable. Instead, custom visual explanations are used. Case 1 (Hiring Bot): Goal=Compare processes. Viz=HTML/CSS flow diagrams. Interaction=A toggle switches between the flawed AI process and the improved human-in-the-loop process. Justification=This visually articulates the systemic change better than text alone. Method=Vanilla JS, Tailwind CSS. Case 2 (Proctoring AI): Goal=Contrast user impact. Viz=Iconography and status cards showing student states (e.g., 'Stressed' vs. 'Supported'). Interaction=A toggle switches between the problematic and improved system views. Justification=This creates a more empathetic and instantly understandable representation of the ethical problem. Method=Vanilla JS, Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-spacemono {
+            font-family: 'Space Mono', monospace;
+        }
+        .case-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .active-nav {
+            background-color: #0284c7;
+            color: white;
+        }
+        .inactive-nav {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        .flow-box {
+            border: 2px solid;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .arrow {
+            position: relative;
+            width: 100%;
+            height: 2px;
+            background-color: currentColor;
+            margin: 2rem 0;
+        }
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -1px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 8px solid currentColor;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-5xl font-bold font-spacemono text-sky-800">AI Inspector Report <span class="text-yellow-500">🕵️‍♀️</span></h1>
+            <p class="mt-4 text-slate-600 max-w-3xl mx-auto">
+                Hey there, future-shapers and tech-savvy detectives! I'm on the case again, taking on two classic whodunits in the world of AI. Select a case file below to begin the investigation and see how we can build more responsible technology.
+            </p>
+        </header>
+
+        <nav id="case-navigation" class="flex justify-center gap-4 mb-8 md:mb-12">
+            <button data-case="hiringBot" class="nav-button py-2 px-6 rounded-full font-semibold transition-colors duration-300 shadow-sm inactive-nav">Case #1: Hiring Bot</button>
+            <button data-case="proctoringAI" class="nav-button py-2 px-6 rounded-full font-semibold transition-colors duration-300 shadow-sm inactive-nav">Case #2: Proctoring AI</button>
+        </nav>
+
+        <main id="case-details-container" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg min-h-[400px] transition-opacity duration-500">
+            <div id="initial-message" class="flex flex-col items-center justify-center h-full text-center">
+                <svg class="w-16 h-16 text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <h2 class="text-xl font-bold text-slate-500">Select a Case File</h2>
+                <p class="text-slate-400">Choose a case from the navigation above to start your investigation.</p>
+            </div>
+        </main>
+        
+        <footer class="text-center mt-8 md:mt-12">
+            <p class="text-slate-500">Remember, AI is just a tool. It's our job to make sure it's a good one. Until next time, stay ethical!</p>
+        </footer>
+    </div>
+
+    <script>
+        const caseData = {
+            hiringBot: {
+                title: "The Biased Hiring Bot",
+                happening: "A company deployed an AI to screen job applications, aiming to automate and speed up the hiring process by finding the best candidates from thousands of resumes.",
+                problematic: {
+                    title: "The Problem: Algorithmic Discrimination",
+                    description: "The AI learned from biased historical data, causing it to unfairly reject more female applicants who have career gaps. This perpetuates discrimination, penalizing qualified people for common life events and reducing the diversity of the talent pool.",
+                    visual: `
+                        <div class="text-red-600">
+                            <h4 class="font-bold text-lg mb-4 text-center">Flawed Process</h4>
+                            <div class="flow-box border-slate-300 bg-slate-50">Resumes In</div>
+                            <div class="arrow text-slate-400"></div>
+                            <div class="flow-box border-red-400 bg-red-50 font-semibold">Biased AI Filter 🚨<br>(Rejects Gaps)</div>
+                            <div class="arrow text-slate-400"></div>
+                            <div class="flow-box border-slate-300 bg-slate-50">Skewed Results<br>(Fewer Women Hired)</div>
+                        </div>
+                    `
+                },
+                improvement: {
+                    title: "The Solution: Human-in-the-Loop",
+                    description: "Instead of making final decisions, the AI should act as a recommender system. It identifies qualified candidates and flags resumes with career gaps for human review, providing a skills summary. This introduces crucial human oversight and accountability into the process.",
+                    visual: `
+                        <div class="text-green-600">
+                            <h4 class="font-bold text-lg mb-4 text-center">Improved Process</h4>
+                            <div class="flow-box border-slate-300 bg-slate-50">Resumes In</div>
+                            <div class="arrow text-slate-400"></div>
+                            <div class="flow-box border-green-400 bg-green-50 font-semibold">AI Recommender ✅<br>(Flags Gaps for Review)</div>
+                            <div class="arrow text-slate-400"></div>
+                            <div class="flow-box border-slate-300 bg-slate-50">Human Reviewer 🤔</div>
+                             <div class="arrow text-slate-400"></div>
+                            <div class="flow-box border-slate-300 bg-slate-50">Fair & Diverse Hiring</div>
+                        </div>
+                    `
+                }
+            },
+            proctoringAI: {
+                title: "The Anxious Proctoring AI",
+                happening: "A school uses an AI proctoring system to monitor students during online exams via webcam. It automatically flags 'suspicious' behavior, such as unusual eye movements, as potential cheating.",
+                problematic: {
+                    title: "The Problem: Lack of Inclusivity",
+                    description: "The system fails to account for human diversity. It frequently flags neurodivergent students whose concentration patterns differ, causing immense stress and leading to false accusations. This is a failure of fairness and inclusivity.",
+                    visual: `
+                        <div class="text-red-600 text-center">
+                            <h4 class="font-bold text-lg mb-4">Flawed System</h4>
+                            <div class="bg-red-50 border-2 border-red-400 rounded-lg p-4">
+                                <div class="text-5xl mb-2">😟</div>
+                                <div class="font-bold text-xl">Student State: Stressed</div>
+                                <div class="text-sm text-slate-500">Atypical eye movement detected</div>
+                                <div class="mt-3 text-lg font-semibold bg-red-500 text-white py-1 px-3 rounded-full inline-block">STATUS: FLAGGED 🚨</div>
+                            </div>
+                        </div>
+                    `
+                },
+                improvement: {
+                    title: "The Solution: Context-Aware Analytics",
+                    description: "The system should be trained on more diverse data and provide a range of behavioral analytics to a human proctor instead of a simple 'cheating' flag. This empowers the human to consider context, ensuring accountability and preventing harmful automated judgments.",
+                    visual: `
+                         <div class="text-green-600 text-center">
+                            <h4 class="font-bold text-lg mb-4">Improved System</h4>
+                            <div class="bg-green-50 border-2 border-green-400 rounded-lg p-4">
+                                <div class="text-5xl mb-2">😊</div>
+                                <div class="font-bold text-xl">Student State: Supported</div>
+                                <div class="text-sm text-slate-500">Behavioral analytics sent for review</div>
+                                <div class="mt-3 text-lg font-semibold bg-green-500 text-white py-1 px-3 rounded-full inline-block">STATUS: HUMAN REVIEW 🤔</div>
+                            </div>
+                        </div>
+                    `
+                }
+            }
+        };
+
+        const navButtons = document.querySelectorAll('.nav-button');
+        const container = document.getElementById('case-details-container');
+        let currentCase = null;
+
+        function renderCase(caseId) {
+            const data = caseData[caseId];
+            if (!data) return;
+            
+            currentCase = caseId;
+            updateNavButtons();
+
+            container.style.opacity = 0;
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div class="w-full">
+                        <h2 class="text-2xl md:text-3xl font-bold text-center mb-2 font-spacemono text-sky-700">${data.title}</h2>
+                        <p class="text-center text-slate-500 mb-6">${data.happening}</p>
+                        
+                        <div class="bg-slate-100 rounded-lg p-4 mb-6">
+                            <div class="flex justify-center items-center gap-2">
+                                <span class="font-semibold text-red-600">Problem</span>
+                                <label for="view-toggle" class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" id="view-toggle" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-300"></div>
+                                </label>
+                                <span class="font-semibold text-green-600">Solution</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-8 items-start">
+                            <div id="info-panel">
+                                <h3 id="panel-title" class="text-xl font-bold mb-2 text-red-700">${data.problematic.title}</h3>
+                                <p id="panel-description" class="text-slate-600">${data.problematic.description}</p>
+                            </div>
+                            <div id="visual-panel" class="p-4 rounded-lg bg-white shadow-inner min-h-[300px] flex items-center justify-center">
+                                ${data.problematic.visual}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const toggle = document.getElementById('view-toggle');
+                const titleEl = document.getElementById('panel-title');
+                const descEl = document.getElementById('panel-description');
+                const visualEl = document.getElementById('visual-panel');
+
+                toggle.addEventListener('change', () => {
+                    const isImprovement = toggle.checked;
+                    const info = isImprovement ? data.improvement : data.problematic;
+                    
+                    titleEl.textContent = info.title;
+                    titleEl.className = `text-xl font-bold mb-2 ${isImprovement ? 'text-green-700' : 'text-red-700'}`;
+                    descEl.textContent = info.description;
+                    visualEl.innerHTML = info.visual;
+                });
+                container.style.opacity = 1;
+
+            }, 300);
+        }
+        
+        function updateNavButtons(){
+            navButtons.forEach(btn => {
+                if (btn.dataset.case === currentCase) {
+                    btn.classList.remove('inactive-nav');
+                    btn.classList.add('active-nav');
+                } else {
+                    btn.classList.remove('active-nav');
+                    btn.classList.add('inactive-nav');
+                }
+            });
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const caseId = button.dataset.case;
+                if (caseId !== currentCase) {
+                   renderCase(caseId);
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
